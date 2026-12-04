@@ -1,0 +1,15 @@
+fastapi==0.115.5
+uvicorn[standard]==0.32.1
+pydantic==2.14.4
+pydantic-settings==2.6.1
+starlette>=0.40.0,<0.42.0
+pymongo==4.20.1
+
+# security scanners
+semgrep==1.186.0
+pip-audit==2.10.1
+
+# testing
+pytest==8.3.4
+httpx==0.28.1
+

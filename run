@@ -1,0 +1,25 @@
+# Vigil local startup (PowerShell)
+#
+# Open two PowerShell terminals in the project root. Run the backend section
+# in terminal 1 and leave it running; then run the desktop section in terminal 2.
+# The desktop key is read from the same root .env through backend settings and
+# captured in an environment variable without printing it.
+
+# --- Terminal 1: backend ---
+Set-Location 'C:\Users\syeda\Desktop\vigil2'
+Remove-Item Env:VIGIL_API_KEY -ErrorAction SilentlyContinue
+$env:PYTHONPATH = 'backend'
+$env:VIGIL_MONGODB_URI = 'mongodb://localhost:27017'
+$env:VIGIL_MONGODB_DATABASE = 'vigil_db'
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
+
+# --- Terminal 2: desktop ---
+Set-Location 'C:\Users\syeda\Desktop\vigil2'
+$env:PYTHONPATH = 'backend'
+Remove-Item Env:VIGIL_API_KEY -ErrorAction SilentlyContinue
+$keyLines = & .\.venv\Scripts\python.exe -c "from app.core.config import settings; print(settings.api_key.get_secret_value() if settings.api_key else '')"
+if ($LASTEXITCODE -ne 0) { throw 'Could not load VIGIL_API_KEY from the root .env.' }
+$env:VIGIL_API_KEY = $keyLines -join ''
+if ($env:VIGIL_API_KEY.Length -lt 32) { throw 'VIGIL_API_KEY is missing or shorter than 32 characters.' }
+$env:VIGIL_BACKEND_URL = 'http://127.0.0.1:8000'
+.\.venv\Scripts\python.exe -m desktop.main

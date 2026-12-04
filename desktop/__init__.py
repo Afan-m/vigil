@@ -1,0 +1,1 @@
+"""Vigil desktop application package."""
